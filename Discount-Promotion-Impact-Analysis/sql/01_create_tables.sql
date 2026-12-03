@@ -1,0 +1,133 @@
+BEGIN
+    EXECUTE IMMEDIATE 'DROP TABLE FACT_SALES CASCADE CONSTRAINTS PURGE';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF;
+END;
+/
+
+BEGIN
+    EXECUTE IMMEDIATE 'DROP TABLE DIM_PRODUCT CASCADE CONSTRAINTS PURGE';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF;
+END;
+/
+
+BEGIN
+    EXECUTE IMMEDIATE 'DROP TABLE DIM_STORE CASCADE CONSTRAINTS PURGE';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF;
+END;
+/
+
+BEGIN
+    EXECUTE IMMEDIATE 'DROP TABLE DIM_PROMOTION CASCADE CONSTRAINTS PURGE';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF;
+END;
+/
+
+BEGIN
+    EXECUTE IMMEDIATE 'DROP TABLE DIM_DATE CASCADE CONSTRAINTS PURGE';
+EXCEPTION WHEN OTHERS THEN IF SQLCODE != -942 THEN RAISE; END IF;
+END;
+/
+
+CREATE TABLE DIM_PRODUCT (
+    Product_ID       VARCHAR2(10)   NOT NULL,
+    Product_Name     VARCHAR2(100)  NOT NULL,
+    Category         VARCHAR2(50)   NOT NULL,
+    Sub_Category     VARCHAR2(50)   NOT NULL,
+    Brand            VARCHAR2(50)   NOT NULL,
+    Base_Unit_Price  NUMBER(12, 2)  NOT NULL,
+    Unit_Cost        NUMBER(12, 2)  NOT NULL,
+    CONSTRAINT PK_DIM_PRODUCT PRIMARY KEY (Product_ID),
+    CONSTRAINT CHK_PROD_PRICE CHECK (Base_Unit_Price >= 0),
+    CONSTRAINT CHK_PROD_COST  CHECK (Unit_Cost >= 0)
+);
+
+CREATE TABLE DIM_STORE (
+    Store_ID         VARCHAR2(10)   NOT NULL,
+    Store_Name       VARCHAR2(100)  NOT NULL,
+    City             VARCHAR2(50)   NOT NULL,
+    Region           VARCHAR2(30)   NOT NULL,
+    Store_Type       VARCHAR2(30)   NOT NULL,
+    Store_Size_SqFt  NUMBER(10)     NOT NULL,
+    Opening_Date     DATE           NOT NULL,
+    CONSTRAINT PK_DIM_STORE PRIMARY KEY (Store_ID),
+    CONSTRAINT CHK_STORE_SQFT CHECK (Store_Size_SqFt > 0)
+);
+
+CREATE TABLE DIM_PROMOTION (
+    Promotion_ID        VARCHAR2(20)   NOT NULL,
+    Promotion_Name      VARCHAR2(100)  NOT NULL,
+    Campaign_Type       VARCHAR2(40)   NOT NULL,
+    Target_Categories   VARCHAR2(100)  NOT NULL,
+    Start_Date          DATE,
+    End_Date            DATE,
+    Target_Discount_Pct NUMBER(5, 2)   DEFAULT 0 NOT NULL,
+    Is_Active_Flag      NUMBER(1)      DEFAULT 1 NOT NULL,
+    Validation_Note     VARCHAR2(100),
+    CONSTRAINT PK_DIM_PROMOTION PRIMARY KEY (Promotion_ID),
+    CONSTRAINT CHK_PROMO_ACTIVE CHECK (Is_Active_Flag IN (0, 1)),
+    CONSTRAINT CHK_PROMO_DISC   CHECK (Target_Discount_Pct BETWEEN 0 AND 100),
+    CONSTRAINT CHK_PROMO_DATES  CHECK (End_Date IS NULL OR Start_Date IS NULL OR End_Date >= Start_Date)
+);
+
+CREATE TABLE DIM_DATE (
+    Date_Key         NUMBER(8)     NOT NULL,
+    Full_Date        DATE          NOT NULL,
+    Year             NUMBER(4)     NOT NULL,
+    Quarter          NUMBER(1)     NOT NULL,
+    Month_Num        NUMBER(2)     NOT NULL,
+    Month_Name       VARCHAR2(20)  NOT NULL,
+    Week_Of_Year     NUMBER(2)     NOT NULL,
+    Day_Of_Month     NUMBER(2)     NOT NULL,
+    Day_Of_Week_Num  NUMBER(1)     NOT NULL,
+    Day_Name         VARCHAR2(15)  NOT NULL,
+    Is_Weekend       NUMBER(1)     NOT NULL,
+    Season           VARCHAR2(20)  NOT NULL,
+    CONSTRAINT PK_DIM_DATE PRIMARY KEY (Date_Key),
+    CONSTRAINT UQ_DIM_DATE_FULL UNIQUE (Full_Date),
+    CONSTRAINT CHK_DATE_QUARTER CHECK (Quarter BETWEEN 1 AND 4),
+    CONSTRAINT CHK_DATE_MONTH   CHECK (Month_Num BETWEEN 1 AND 12),
+    CONSTRAINT CHK_DATE_WEEKEND CHECK (Is_Weekend IN (0, 1))
+);
+
+CREATE TABLE FACT_SALES (
+    Transaction_ID       VARCHAR2(20)   NOT NULL,
+    Sale_Date            DATE           NOT NULL,
+    Date_Key             NUMBER(8)      NOT NULL,
+    Product_ID           VARCHAR2(10)   NOT NULL,
+    Store_ID             VARCHAR2(10)   NOT NULL,
+    Promotion_ID         VARCHAR2(20)   NOT NULL,
+    Quantity_Sold        NUMBER(10)     NOT NULL,
+    Unit_Price           NUMBER(12, 2)  NOT NULL,
+    Discount_Percentage  NUMBER(5, 2)   NOT NULL,
+    Discount_Flag        VARCHAR2(3)    NOT NULL,
+    Is_Promotional       NUMBER(1)      NOT NULL,
+    Is_Overlapping_Promo NUMBER(1)      NOT NULL,
+    Raw_Promotion_IDs    VARCHAR2(60),
+    Total_Sales          NUMBER(14, 2)  NOT NULL,
+    Discount_Amount      NUMBER(14, 2)  NOT NULL,
+    Net_Revenue          NUMBER(14, 2)  NOT NULL,
+    Unit_Cost            NUMBER(12, 2)  NOT NULL,
+    Gross_Profit         NUMBER(14, 2)  NOT NULL,
+    Is_Outlier           NUMBER(1)      DEFAULT 0 NOT NULL,
+    CONSTRAINT PK_FACT_SALES       PRIMARY KEY (Transaction_ID),
+    CONSTRAINT FK_FACT_DATE        FOREIGN KEY (Date_Key)     REFERENCES DIM_DATE (Date_Key),
+    CONSTRAINT FK_FACT_PRODUCT     FOREIGN KEY (Product_ID)   REFERENCES DIM_PRODUCT (Product_ID),
+    CONSTRAINT FK_FACT_STORE       FOREIGN KEY (Store_ID)     REFERENCES DIM_STORE (Store_ID),
+    CONSTRAINT FK_FACT_PROMOTION   FOREIGN KEY (Promotion_ID) REFERENCES DIM_PROMOTION (Promotion_ID),
+    CONSTRAINT CHK_FACT_QTY        CHECK (Quantity_Sold > 0),
+    CONSTRAINT CHK_FACT_PRICE      CHECK (Unit_Price >= 0),
+    CONSTRAINT CHK_FACT_DISC_PCT   CHECK (Discount_Percentage BETWEEN 0 AND 100),
+    CONSTRAINT CHK_FACT_DISC_FLAG  CHECK (Discount_Flag IN ('Yes', 'No')),
+    CONSTRAINT CHK_FACT_IS_PROMO   CHECK (Is_Promotional IN (0, 1)),
+    CONSTRAINT CHK_FACT_OVERLAP    CHECK (Is_Overlapping_Promo IN (0, 1)),
+    CONSTRAINT CHK_FACT_OUTLIER    CHECK (Is_Outlier IN (0, 1)),
+    CONSTRAINT CHK_FACT_NET_REV    CHECK (Net_Revenue >= 0)
+);
+
+CREATE INDEX IDX_FACT_DATE_KEY   ON FACT_SALES (Date_Key);
+CREATE INDEX IDX_FACT_PRODUCT_ID ON FACT_SALES (Product_ID);
+CREATE INDEX IDX_FACT_STORE_ID   ON FACT_SALES (Store_ID);
+CREATE INDEX IDX_FACT_PROMO_ID   ON FACT_SALES (Promotion_ID);
+CREATE INDEX IDX_FACT_SALE_DATE  ON FACT_SALES (Sale_Date);
+
+COMMIT;

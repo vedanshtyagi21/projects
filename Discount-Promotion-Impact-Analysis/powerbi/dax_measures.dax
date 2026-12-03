@@ -1,0 +1,174 @@
+Total Net Revenue =
+SUM ( FACT_SALES[Net_Revenue] )
+
+Total Gross Sales =
+SUM ( FACT_SALES[Total_Sales] )
+
+Total Quantity Sold =
+SUM ( FACT_SALES[Quantity_Sold] )
+
+Total Discount Given =
+SUM ( FACT_SALES[Discount_Amount] )
+
+Total Gross Profit =
+SUM ( FACT_SALES[Gross_Profit] )
+
+Gross Margin % =
+DIVIDE ( [Total Gross Profit], [Total Net Revenue], 0 )
+
+Total Transactions =
+DISTINCTCOUNT ( FACT_SALES[Transaction_ID] )
+
+Net Revenue (Excl. Outliers) =
+CALCULATE (
+    [Total Net Revenue],
+    FACT_SALES[Is_Outlier] = 0
+)
+
+Quantity Sold (Excl. Outliers) =
+CALCULATE (
+    [Total Quantity Sold],
+    FACT_SALES[Is_Outlier] = 0
+)
+
+Outlier Revenue =
+CALCULATE (
+    [Total Net Revenue],
+    FACT_SALES[Is_Outlier] = 1
+)
+
+Outlier Transaction Count =
+CALCULATE (
+    [Total Transactions],
+    FACT_SALES[Is_Outlier] = 1
+)
+
+Avg Discount % (Eligible) =
+CALCULATE (
+    AVERAGE ( FACT_SALES[Discount_Percentage] ),
+    FACT_SALES[Discount_Percentage] > 0
+)
+
+Avg Discount % (Overall) =
+AVERAGE ( FACT_SALES[Discount_Percentage] )
+
+Realized Discount Rate % =
+DIVIDE ( [Total Discount Given], [Total Gross Sales], 0 )
+
+Calendar Days in Context =
+COUNTROWS ( DIM_DATE )
+
+Store-Days in Context =
+COUNTROWS ( DIM_DATE ) * COUNTROWS ( DIM_STORE )
+
+Avg Daily Revenue (Chain) =
+DIVIDE ( [Total Net Revenue], [Calendar Days in Context], BLANK() )
+
+Avg Daily Revenue (Store-Day) =
+DIVIDE ( [Total Net Revenue], [Store-Days in Context], BLANK() )
+
+Promotional Revenue =
+CALCULATE (
+    [Total Net Revenue],
+    FACT_SALES[Is_Promotional] = 1
+)
+
+Non-Promotional Revenue =
+CALCULATE (
+    [Total Net Revenue],
+    FACT_SALES[Is_Promotional] = 0
+)
+
+Promotional Revenue Share % =
+DIVIDE ( [Promotional Revenue], [Total Net Revenue], 0 )
+
+Total Valid Promotions =
+CALCULATE (
+    DISTINCTCOUNT ( DIM_PROMOTION[Promotion_ID] ),
+    DIM_PROMOTION[Is_Active_Flag] = 1,
+    NOT ( ISBLANK ( DIM_PROMOTION[End_Date] ) )
+)
+
+Overlapping Promo Revenue =
+CALCULATE (
+    [Total Net Revenue],
+    FACT_SALES[Is_Overlapping_Promo] = 1
+)
+
+Overlapping Promo Transactions =
+CALCULATE (
+    [Total Transactions],
+    FACT_SALES[Is_Overlapping_Promo] = 1
+)
+
+Promo Avg Daily Revenue =
+AVERAGE ( VW_PROMOTION_UPLIFT[Promo_Daily_Rev] )
+
+Baseline Avg Daily Revenue =
+AVERAGE ( VW_PROMOTION_UPLIFT[Base_Daily_Rev] )
+
+Revenue Uplift % =
+VAR PromoDaily = SUM ( VW_PROMOTION_UPLIFT[Promo_Total_Rev] )
+VAR PromoDays  = SUM ( VW_PROMOTION_UPLIFT[Promo_Days] )
+VAR BaseDaily  = AVERAGE ( VW_PROMOTION_UPLIFT[Base_Daily_Rev] )
+VAR PromoAvg   = DIVIDE ( PromoDaily, PromoDays, BLANK() )
+RETURN
+IF (
+    ISBLANK ( BaseDaily ) || BaseDaily <= 0,
+    BLANK(),
+    DIVIDE ( PromoAvg - BaseDaily, BaseDaily, BLANK() )
+)
+
+Average Revenue Uplift % =
+AVERAGEX (
+    VW_PROMOTION_UPLIFT,
+    DIVIDE (
+        VW_PROMOTION_UPLIFT[Promo_Daily_Rev] - VW_PROMOTION_UPLIFT[Base_Daily_Rev],
+        VW_PROMOTION_UPLIFT[Base_Daily_Rev],
+        BLANK()
+    )
+)
+
+Quantity Uplift % =
+AVERAGEX (
+    VW_PROMOTION_UPLIFT,
+    DIVIDE (
+        VW_PROMOTION_UPLIFT[Promo_Daily_Qty] - VW_PROMOTION_UPLIFT[Base_Daily_Qty],
+        VW_PROMOTION_UPLIFT[Base_Daily_Qty],
+        BLANK()
+    )
+)
+
+Uplift Status Label =
+VAR UpliftVal = [Average Revenue Uplift %]
+RETURN
+IF (
+    ISBLANK ( UpliftVal ),
+    "N/A (Zero Baseline)",
+    IF ( UpliftVal >= 0, "Positive Uplift", "Negative / Margin Erosion" )
+)
+
+Zero-Sales Store-Days =
+CALCULATE (
+    COUNTROWS ( VW_DAILY_STORE_PERFORMANCE ),
+    VW_DAILY_STORE_PERFORMANCE[Is_Zero_Sales_Day] = 1
+)
+
+Running YTD Net Revenue =
+CALCULATE (
+    [Total Net Revenue],
+    DATESYTD ( DIM_DATE[Full_Date] )
+)
+
+Prior Month Net Revenue =
+CALCULATE (
+    [Total Net Revenue],
+    PREVIOUSMONTH ( DIM_DATE[Full_Date] )
+)
+
+MoM Revenue Growth % =
+DIVIDE (
+    [Total Net Revenue] - [Prior Month Net Revenue],
+    [Prior Month Net Revenue],
+    BLANK()
+)

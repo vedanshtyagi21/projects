@@ -1,0 +1,7 @@
+Store_ID,Store_Name,City,Region,Store_Type,Store_Size_SqFt,Opening_Date
+S01,Mumbai Flagship Mall,Mumbai,West,Flagship,18500,2020-03-15
+S02,Delhi Metro Plaza,New Delhi,North,Highstreet,14200,2021-06-01
+S03,Bengaluru Tech Hub,Bengaluru,South,Flagship,16800,2020-11-10
+S04,Pune Central Avenue,Pune,West,Mall,11500,2022-02-20
+S05,Hyderabad Jubilee Store,Hyderabad,South,Mall,12400,2021-09-05
+S06,Jaipur Heritage Outlet,Jaipur,North,Outlet,8600,2023-04-12

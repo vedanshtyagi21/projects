@@ -1,0 +1,68 @@
+{
+  "name": "Retail Promotion Analytics Corporate Theme",
+  "dataColors": [
+    "#1565C0",
+    "#2E7D32",
+    "#F57C00",
+    "#6A1B9A",
+    "#00838F",
+    "#C62828",
+    "#455A64",
+    "#AD1457"
+  ],
+  "background": "#F5F7FA",
+  "foreground": "#1E293B",
+  "tableAccent": "#1565C0",
+  "good": "#2E7D32",
+  "neutral": "#F57C00",
+  "bad": "#C62828",
+  "textClasses": {
+    "callout": {
+      "fontSize": 26,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0F172A"
+    },
+    "title": {
+      "fontSize": 13,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1E293B"
+    },
+    "header": {
+      "fontSize": 11,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#334155"
+    },
+    "label": {
+      "fontSize": 10,
+      "fontFace": "Segoe UI",
+      "color": "#475569"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#FFFFFF" } },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#E2E8F0" } },
+            "radius": 6
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#CBD5E1" } },
+            "position": "Outer",
+            "preset": "BottomRight"
+          }
+        ]
+      }
+    }
+  }
+}

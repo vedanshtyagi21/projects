@@ -1,0 +1,10 @@
+Promotion_ID,Promotion_Name,Campaign_Type,Target_Categories,Start_Date,End_Date,Target_Discount_Pct,Is_Active_Flag,Validation_Note
+PROMO-01,New Year Clearance,Seasonal,Apparel;Home & Kitchen,2025-01-10,2025-01-20,20.0,1,Valid
+PROMO-02,Tech Flash Week,Category Flash,Electronics,2025-02-14,2025-02-21,15.0,1,Valid
+PROMO-03,Spring Essentials,Seasonal,Apparel;Groceries,2025-03-15,2025-03-28,12.0,1,Valid
+PROMO-04,Deep Summer Blowout,Clearance,Apparel;Home & Kitchen,2025-05-05,2025-05-18,45.0,1,Valid
+PROMO-05,Mid-Year Mega Event,Storewide,All,2025-06-12,2025-06-25,22.0,1,Valid
+PROMO-06,Gadget Bonanza,Category Flash,Electronics,2025-06-18,2025-06-30,18.0,1,Valid
+PROMO-07,Monsoon Grocery Saver,Category Focus,Groceries,2025-08-08,2025-08-20,14.0,1,Valid
+PROMO-08,Festive Diwali Spectacular,Festival,All,2025-10-18,2025-10-31,20.0,1,Valid
+PROMO-99,Winter Draft Campaign,Seasonal,Apparel,2025-12-10,,25.0,0,Missing End Date

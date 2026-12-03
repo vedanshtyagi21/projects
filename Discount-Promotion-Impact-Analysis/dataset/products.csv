@@ -1,0 +1,25 @@
+Product_ID,Product_Name,Category,Sub_Category,Brand,Base_Unit_Price,Unit_Cost
+P001,AeroSound Wireless Earbuds,Electronics,Audio,SonicPulse,2499.0,1450.0
+P002,VisionTab 11-inch Tablet,Electronics,Tablets,LuminaTech,18999.0,12800.0
+P003,PulseFit Smart Watch,Electronics,Wearables,ChronoFit,4999.0,2900.0
+P004,VoltMax 20000mAh Power Bank,Electronics,Accessories,VoltMax,1699.0,920.0
+P005,HyperType Mechanical Keyboard,Electronics,Peripherals,KeyCraft,3499.0,1950.0
+P006,ClearView 27-inch Monitor,Electronics,Displays,LuminaTech,14499.0,9900.0
+P007,Classic Oxford Casual Shirt,Apparel,Men's Wear,UrbanThread,1499.0,680.0
+P008,FlexFit Stretch Denim Jeans,Apparel,Men's Wear,DenimWorks,2199.0,980.0
+P009,BreezeLinen Summer Kurta,Apparel,Women's Wear,AuraEthnics,1799.0,790.0
+P010,StridePro Running Sneakers,Apparel,Footwear,StridePro,3299.0,1650.0
+P011,CloudKnit Hooded Sweatshirt,Apparel,Winter Wear,UrbanThread,1999.0,890.0
+P012,ActiveDry Sports T-Shirt,Apparel,Activewear,StridePro,899.0,390.0
+P013,BrewMaster Drip Coffee Maker,Home & Kitchen,Appliances,HomeCraft,3999.0,2250.0
+P014,ChefPro Non-Stick Cookware Set,Home & Kitchen,Cookware,ChefPro,2999.0,1550.0
+P015,PureAir HEPA Room Purifier,Home & Kitchen,Appliances,BreezeWell,8999.0,5600.0
+P016,ComfyWeave Cotton Bedsheet Set,Home & Kitchen,Bedding,LoomLux,1599.0,760.0
+P017,QuickBoil Electric Kettle 1.5L,Home & Kitchen,Appliances,HomeCraft,1299.0,650.0
+P018,AromaGlass Spice Jar Organizer,Home & Kitchen,Storage,LoomLux,999.0,440.0
+P019,HarvestGold Basmati Rice 5kg,Groceries,Staples,HarvestGold,649.0,470.0
+P020,ColdPress Extra Virgin Olive Oil 1L,Groceries,Oils,PureVeda,1199.0,820.0
+P021,RoastBean Arabica Coffee 500g,Groceries,Beverages,RoastBean,549.0,340.0
+P022,NutriCrunch Roasted Almonds 500g,Groceries,Snacks,NutriCrunch,699.0,460.0
+P023,MorningOats Rolled Oats 1kg,Groceries,Breakfast,HarvestGold,299.0,185.0
+P024,GreenLeaf Darjeeling Tea 250g,Groceries,Beverages,GreenLeaf,399.0,240.0
